@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <title>Shipping Label</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/JsBarcode/3.11.5/JsBarcode.all.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
 <style>
     * { box-sizing: border-box; }
     body {
@@ -164,17 +164,9 @@
         justify-content: center;
         text-align: center;
     }
-    .qr-box .qr-code {
+    .qr-box canvas.qr-code {
         width: 84px;
         height: 84px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-    .qr-box .qr-code img,
-    .qr-box .qr-code canvas {
-        width: 84px !important;
-        height: 84px !important;
         display: block;
     }
     .qr-box .qr-caption {
@@ -272,7 +264,7 @@
         </div>
 
         <div class="qr-box">
-            <div class="qr-code" id="qr-{{ loop.index }}"></div>
+            <canvas class="qr-code" id="qr-{{ loop.index }}"></canvas>
             <div class="qr-caption">امسح لتأكيد الاستلام</div>
         </div>
     </div>
@@ -327,11 +319,11 @@
         margin: 0
     });
 
-    new QRCode(document.getElementById("qr-{{ loop.index }}"), {
-        text: QR_WEB_APP_URL + "?mode=qr&id=" + encodeURIComponent("{{ order.order_id }}"),
-        width: 84,
-        height: 84,
-        correctLevel: QRCode.CorrectLevel.M
+    new QRious({
+        element: document.getElementById("qr-{{ loop.index }}"),
+        value: QR_WEB_APP_URL + "?mode=qr&id=" + encodeURIComponent("{{ order.order_id }}"),
+        size: 168,
+        level: "L"
     });
     {% endfor %}
 </script>
