@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <title>Shipping Label</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/JsBarcode/3.11.5/JsBarcode.all.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
 <style>
     * { box-sizing: border-box; }
     body {
@@ -164,7 +163,7 @@
         justify-content: center;
         text-align: center;
     }
-    .qr-box canvas.qr-code {
+    .qr-box img.qr-code {
         width: 84px;
         height: 84px;
         display: block;
@@ -221,11 +220,14 @@
 </head>
 <body>
 
+{% set QR_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzR6Ct69kzeZNBT6Uh46SwgSBAk0Dskr_vzqEYMeyjE12TmsBbubgBNJlT_Y4suIzcx/exec" %}
+
 <div class="print-bar">
     <button onclick="window.print()">🖨️ Print</button>
 </div>
 
 {% for order in orders %}
+{% set qr_target = QR_WEB_APP_URL ~ '?mode=qr&id=' ~ (order.order_id or '') %}
 <div class="label">
     <div class="label-header">
         <p class="client-name">{{ order.client_username or order.client_id }}</p>
@@ -264,7 +266,9 @@
         </div>
 
         <div class="qr-box">
-            <canvas class="qr-code" id="qr-{{ loop.index }}"></canvas>
+            <img class="qr-code"
+                 src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&amp;ecc=L&amp;margin=0&amp;data={{ qr_target|urlencode }}"
+                 alt="QR">
             <div class="qr-caption">امسح لتأكيد الاستلام</div>
         </div>
     </div>
@@ -307,24 +311,16 @@
 </script>
 
 <script>
-    // ضع رابط الـ Web App بتاع مشروع Apps Script هنا (اللي بينتهي بـ /exec)
-    const QR_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzR6Ct69kzeZNBT6Uh46SwgSBAk0Dskr_vzqEYMeyjE12TmsBbubgBNJlT_Y4suIzcx/exec";
-
     {% for order in orders %}
-    JsBarcode(".barcode-{{ loop.index }}", "{{ order.order_id }}", {
-        format: "CODE128",
-        displayValue: true,
-        fontSize: 12,
-        height: 40,
-        margin: 0
-    });
-
-    new QRious({
-        element: document.getElementById("qr-{{ loop.index }}"),
-        value: QR_WEB_APP_URL + "?mode=qr&id=" + encodeURIComponent("{{ order.order_id }}"),
-        size: 168,
-        level: "L"
-    });
+    try {
+        JsBarcode(".barcode-{{ loop.index }}", "{{ order.order_id }}", {
+            format: "CODE128",
+            displayValue: true,
+            fontSize: 12,
+            height: 40,
+            margin: 0
+        });
+    } catch (e) {}
     {% endfor %}
 </script>
 
